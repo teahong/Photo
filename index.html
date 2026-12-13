@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>청천 AI 포토부스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/festival.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<!-- 1. 시작 -->
+<section id="screen-start" class="screen active">
+  <button id="connect-school" hidden>선생님 · 구글 연결</button>
+  <input id="school-file" type="file" accept=".js" hidden>
+  <div class="start-box">
+    <img class="school-brand" src="assets/school-logo.png" alt="인천청천초등학교">
+    <p class="festival"><span data-text="eventLine1"></span> <span data-text="eventLine2"></span></p>
+    <h1><em>AI</em> 포토부스</h1>
+    <p class="intro">AI가 내 얼굴을 찾아 스티커를 붙여 줘요!</p>
+    <div class="scene" aria-hidden="true">
+      <div class="snap cat">😸</div><div class="snap bunny">🐰</div>
+      <div class="bot"><i class="antenna"></i><i class="ears"></i>
+        <div class="head"><div class="face"><i></i></div></div>
+        <div class="camera"><i></i></div>
+      </div>
+      <span class="spark">✦</span><span class="spark">✦</span>
+    </div>
+    <button id="btn-start" class="btn big primary">사진 찍으러 가기 <span aria-hidden="true">➜</span></button>
+    <p class="guide">최대 <span data-text="shotCount"></span>장 찍고 1컷·2컷·4컷 엽서를 만들어요</p>
+  </div>
+</section>
+
+<!-- 2. 정보 입력 -->
+<section id="screen-info" class="screen">
+  <div class="panel">
+  <h2 class="step-title">나를 소개해요</h2>
+  <div class="info-grid">
+    <label class="field">학년<select id="pick-grade" required autocomplete="off"></select></label>
+    <label class="field">반<select id="pick-class" required autocomplete="off"></select></label>
+    <label class="field">번호<select id="pick-number" required autocomplete="off"></select></label>
+    <div class="field">
+      <label for="nickname">별명 <small>사진에 나와요 · <span data-text="nicknameMaxLength"></span>글자까지</small></label>
+      <input id="nickname" type="text" autocomplete="off" placeholder="예) 코딩왕 별빛">
+    </div>
+  </div>
+  <div class="notice">
+    <p id="storage-notice">학년, 반, 번호, 별명과 인쇄한 사진은 학교 구글 드라이브에 저장돼요.<br>행사 기록으로만 써요.</p>
+    <label class="agree"><input id="agree" type="checkbox"> 알겠어요</label>
+  </div>
+  <p id="info-error" class="error" role="alert"></p>
+  <div class="actions">
+    <button class="btn" data-go="start">처음으로</button>
+    <button id="btn-info-next" class="btn primary">스티커 고르러 가기 ➜</button>
+  </div>
+  </div>
+</section>
+
+<!-- 3. 필터 고르고 찍기 -->
+<section id="screen-camera" class="screen">
+  <div class="camera-wrap">
+    <canvas id="live" width="1080" height="1080"></canvas>
+    <div id="flash" class="flash"></div>
+    <div id="shot-counter" class="shot-counter"></div>
+    <p id="camera-msg" class="camera-msg"></p>
+  </div>
+  <div class="camera-side">
+    <div class="choices">
+      <button id="choose-filter" aria-pressed="true">① 스티커</button>
+      <button id="choose-bg" aria-pressed="false">② 배경</button>
+    </div>
+    <p id="choice-hint" role="status">먼저 스티커를 골라요!</p>
+    <div id="filter-list" class="filter-list"></div>
+    <div id="bg-list" class="filter-list" hidden></div>
+    <div class="devices">
+      <select id="camera-device" aria-label="카메라 선택"><option value="">기본 카메라</option></select>
+      <button id="camera-retry" type="button">다시 연결</button>
+    </div>
+    <button id="btn-shoot" class="btn big primary" disabled>📸 한 장 찍기</button>
+    <div class="camera-actions">
+      <button class="btn" data-go="start">처음으로</button>
+      <button class="btn" id="finish-shots" disabled>사진 고르기</button>
+    </div>
+  </div>
+</section>
+
+<!-- 4. 사진 고르기 -->
+<section id="screen-select" class="screen">
+  <div id="layouts" role="group" aria-label="엽서에 넣을 사진 수">
+    <button data-cuts="1"><i aria-hidden="true"></i>1컷</button>
+    <button data-cuts="2"><i aria-hidden="true"></i>2컷</button>
+    <button data-cuts="4"><i aria-hidden="true"></i>4컷</button>
+  </div>
+  <p id="layout-hint" role="status"></p>
+  <div class="select-wrap">
+    <div id="shot-list" class="shot-list"></div>
+    <div class="preview-box">
+      <img id="preview" alt="인쇄될 사진 미리보기">
+    </div>
+  </div>
+  <div class="actions">
+    <button id="btn-retake" class="btn">다시 찍기</button>
+    <button id="btn-more" class="btn">더 찍기</button>
+    <button id="btn-to-confirm" class="btn primary">이대로 할래요</button>
+  </div>
+</section>
+
+<!-- 5. 인쇄 확인 -->
+<section id="screen-confirm" class="screen">
+  <div class="confirm-box">
+    <img id="confirm-img" alt="인쇄할 사진">
+    <div>
+      <h2 class="step-title"><span id="confirm-cuts"></span>컷 엽서를 인쇄할까요?</h2>
+      <p class="confirm-sub">인쇄는 한 사람에 한 장이에요.</p>
+      <div class="actions column">
+        <button id="btn-print" class="btn big primary">🖨️ 인쇄하기</button>
+        <button class="btn" data-go="select">다시 고를래요</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. 완료 -->
+<section id="screen-done" class="screen">
+  <div class="start-box">
+    <p class="start-title">🎉 고마워요!</p>
+    <p class="start-sub">프린터에서 사진이 나오고 있어요.<br>1분쯤 기다려 주세요.</p>
+    <p id="done-timer" class="done-timer"></p>
+    <button class="btn big primary" data-go="start">처음으로</button>
+  </div>
+</section>
+
+<!-- 인쇄 전용 (화면에는 안 보임) -->
+<div id="print-area"><img id="print-img" alt=""></div>
+
+<!-- 선생님용 상태 표시 -->
+<div id="status" class="status"></div>
+
+<script src="js/config.js"></script>
+<script src="js/filters.js"></script>
+<script src="js/logo.js"></script>
+<script src="js/compose.js"></script>
+<script src="js/backgrounds.js"></script>
+<script src="js/uploader.js"></script>
+<script src="js/app.js"></script>
+<script src="js/connection.js"></script>
+</body>
+</html>

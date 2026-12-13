@@ -1,0 +1,16 @@
+/js/config.js
+/js/config.js.tmp
+/.claude/
+/.codex/
+/.vercel/
+/dist/
+node_modules/
+.env*
+__pycache__/
+*.log
+*.pem
+*.key
+*.jpg
+*.jpeg
+*.zip
+*.json.bak

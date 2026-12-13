@@ -1,0 +1,12 @@
+js/config.js
+js/config.js.tmp
+gas/
+.claude/
+.codex/
+.env*
+dist/
+*.bat
+*.md
+*.jpg
+*.jpeg
+*.zip
