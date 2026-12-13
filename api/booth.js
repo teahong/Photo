@@ -5,9 +5,17 @@ module.exports = async function handler(req, res) {
   const url = process.env.GAS_URL?.trim() || '';
   const token = process.env.GAS_TOKEN?.trim() || '';
   const key = process.env.BOOTH_KEY?.trim() || '';
-  const configured = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)
-    && /^[\w-]{32,128}$/.test(token) && key.length >= 12 && key.length <= 256 && key !== token;
-  if (req.method === 'GET') return res.status(200).json({configured});
+  // Report only field names. Never include values or fragments of secrets.
+  const missing = [];
+  const invalid = [];
+  if (!url) missing.push('GAS_URL');
+  else if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) invalid.push('GAS_URL');
+  if (!token) missing.push('GAS_TOKEN');
+  else if (!/^[\w-]{32,128}$/.test(token)) invalid.push('GAS_TOKEN');
+  if (!key) missing.push('BOOTH_KEY');
+  else if (key.length < 12 || key.length > 256 || key === token) invalid.push('BOOTH_KEY');
+  const configured = !missing.length && !invalid.length;
+  if (req.method === 'GET') return res.status(200).json(configured ? {configured} : {configured, missing, invalid});
   if (req.method !== 'POST') return res.status(405).end();
   if (!configured) return res.status(503).json({ok:false});
   const body = req.body;

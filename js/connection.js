@@ -79,6 +79,7 @@
     }
   }
 
+  let setupHint = '';
   if (location.protocol === 'https:') {
     start.disabled = true;
     try {
@@ -88,13 +89,17 @@
         await useServer();
         return;
       }
+      const notes = [];
+      if (data.missing?.length) notes.push('배포에 누락된 항목 · ' + data.missing.join(', '));
+      if (data.invalid?.length) notes.push('값을 확인할 항목 · ' + data.invalid.join(', '));
+      if (notes.length) setupHint = notes.join('\n') + '\nVercel 설정을 확인하고 Production에 다시 배포해 주세요.\n\n';
     } catch {
       // 서버 인증을 사용하지 않는 배포는 기존 파일 연결 방식을 유지합니다.
     } finally { start.disabled = false; }
   }
   button.hidden = false;
   button.onclick = () => {
-    if (confirm('이 PC의 포토부스 폴더에서 js → config.js를 선택하세요. 파일 내용은 실행하지 않으며, 학교 GAS에만 연결을 확인합니다.')) picker.click();
+    if (confirm(setupHint + '대신 이 PC의 js → config.js 파일로 연결할까요?')) picker.click();
   };
   picker.onchange = async () => {
     const file = picker.files[0];
