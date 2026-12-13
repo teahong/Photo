@@ -73,7 +73,13 @@ function resetSession() {
 }
 
 // ---------- 1. 시작 ----------
-$('btn-start').addEventListener('click', () => show('info'));
+$('btn-start').addEventListener('click', () => {
+  if (CONFIG.ticket && CONFIG.ticket.expires < Date.now()+300000) {
+    $('connect-school').click();
+    return;
+  }
+  show('info');
+});
 
 // ---------- 2. 정보 입력 ----------
 function makePicker(el, count, key, unit) {

@@ -11,13 +11,14 @@ function setStatusHandler(fn) { onStatus = fn; report(); }
 
 function report() {
   if (!CONFIG.gasUrl) onStatus('구글 저장 꺼짐 · 인쇄만 가능');
+  else if (CONFIG.ticket && CONFIG.ticket.expires < Date.now()+300000) onStatus('선생님 · 구글 연결 갱신 필요 · 대기 ' + queue.length + '건');
   else if (queue.length) onStatus(`구글 저장 대기 ${queue.length}건`);
   else onStatus('구글 저장 준비됨');
 }
 
 function saveRecord(record) {
   if (!CONFIG.gasUrl) { report(); return; }
-  queue.push({ ...record, token: CONFIG.gasToken, savedAt: new Date().toISOString() });
+  queue.push({ ...record, savedAt: new Date().toISOString() });
   report();
   flush();
 }
@@ -28,10 +29,11 @@ async function flush() {
   while (queue.length) {
     try {
       // text/plain으로 보내야 브라우저가 사전 요청(CORS preflight) 없이 GAS로 보냄
+      const auth = CONFIG.ticket ? {ticket:CONFIG.ticket} : {token:CONFIG.gasToken};
       const res = await fetch(CONFIG.gasUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(queue[0]),
+        body: JSON.stringify({...queue[0], ...auth}),
       });
       const data = await res.json();
       if (!data.ok) throw new Error(data.error || '저장 실패');

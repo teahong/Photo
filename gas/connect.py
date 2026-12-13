@@ -83,6 +83,16 @@ def main():
         except Exception:
             messagebox.showerror('복사 실패','js/config.js와 gas/Code.gs 파일 및 쓰기 권한을 확인하세요.')
 
+    def copy_env(key):
+        value = read(key)
+        if not value:
+            status.configure(text='먼저 위의 구글 연결 설정을 완료하세요.')
+            return
+        win.clipboard_clear()
+        win.clipboard_append(value)
+        win.update_idletasks()
+        status.configure(text='복사했습니다. Vercel의 Value 칸에만 붙여넣으세요.')
+
     def finish(msg, success):
         connect.configure(state='normal')
         entry.configure(state='normal')
@@ -129,6 +139,12 @@ def main():
     connect.grid(sticky='ew',padx=24,pady=6,ipady=8)
     status=label('학생 정보와 사진은 보내지 않습니다. 검사에 성공하면 주소가 자동으로 저장됩니다.')
     status.grid_configure(pady=(8,22))
+    label('Vercel 배포용 · 기존 연결 값 복사', True)
+    variables = tk.Frame(win, bg='#eff7ff')
+    variables.grid(sticky='ew', padx=24, pady=(4,16))
+    for key, name in [('gasUrl', 'GAS_URL'), ('gasToken', 'GAS_TOKEN')]:
+        ttk.Button(variables, text=name+' 복사', command=lambda k=key: copy_env(k)).pack(side='left', padx=(0,10), ipady=5)
+    ttk.Button(variables, text='클립보드 비우기', command=win.clipboard_clear).pack(side='left',ipady=5)
     win.mainloop()
 
 

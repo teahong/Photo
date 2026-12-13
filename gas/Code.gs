@@ -12,10 +12,22 @@ const TOKEN = '여기에-비밀-토큰을-쓰세요';
 const SHEET_NAME = '포토부스 기록';
 const FOLDER_NAME = '청천 AI 포토부스 사진';
 
+function validTicket(ticket) {
+  if (!ticket || !Number.isSafeInteger(ticket.expires) || typeof ticket.signature !== 'string') return false;
+  const remaining = ticket.expires - Date.now();
+  if (remaining <= 0 || remaining > 10 * 3600000 + 60000) return false;
+  const signature = Utilities.base64Encode(Utilities.computeHmacSha256Signature(
+    'photo-upload-v1:' + ticket.expires, TOKEN));
+  if (ticket.signature.length !== signature.length) return false;
+  let diff = 0;
+  for (let i = 0; i < signature.length; i++) diff |= signature.charCodeAt(i) ^ ticket.signature.charCodeAt(i);
+  return diff === 0;
+}
+
 function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
-    if (TOKEN.length < 32 || data.token !== TOKEN)
+    if (TOKEN.length < 32 || (data.token !== TOKEN && !validTicket(data.ticket)))
       return reply({ ok: false, error: '토큰을 설정하고 확인하세요' });
     if (data.action === 'check') {
       const sheet = getSheet();

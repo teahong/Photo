@@ -16,6 +16,17 @@
 <!-- 1. 시작 -->
 <section id="screen-start" class="screen active">
   <button id="connect-school" hidden>선생님 · 구글 연결</button>
+  <dialog id="booth-login">
+    <form id="booth-form">
+      <h2>선생님 · 구글 연결</h2>
+      <label>행사용 연결 키 (BOOTH_KEY)
+        <input type="password" id="booth-key" autocomplete="off" maxlength="256" required>
+      </label>
+      <p id="booth-error" role="alert"></p>
+      <button type="button" id="booth-cancel">닫기</button>
+      <button type="submit" id="booth-submit">연결하기</button>
+    </form>
+  </dialog>
   <input id="school-file" type="file" accept=".js" hidden>
   <div class="start-box">
     <img class="school-brand" src="assets/school-logo.png" alt="인천청천초등학교">

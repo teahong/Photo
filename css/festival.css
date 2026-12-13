@@ -1,4 +1,11 @@
 @media screen {
+#booth-login {border:0;border-radius:22px;padding:24px;color:#183966;width:min(420px,94vw);font:19px Jua,sans-serif}
+#booth-login::backdrop {background:#14315a80}
+#booth-login h2 {margin:0 0 14px;font-weight:normal}
+#booth-login input {display:block;width:100%;margin-top:8px;padding:10px;font-size:20px;border:2px solid #87baff;border-radius:10px}
+#booth-login button {border:0;border-radius:10px;padding:10px 18px;font:inherit;cursor:pointer}
+#booth-submit {float:right;background:#205ae1;color:white}
+#booth-error {font-size:17px;color:#a3291c}
 #connect-school {position:absolute;right:10px;top:10px;padding:8px 12px;border:1px solid #a8ccdf;border-radius:14px;background:white;color:#183966;font:16px Jua,sans-serif;cursor:pointer}
 @media(max-width:760px) {#screen-start:has(#connect-school:not([hidden])) {padding-top:54px}}
 #choice-hint.required {color:#a02414;background:#fff1bb;border-radius:12px;box-shadow:0 0 0 4px #fff1bb}
